@@ -141,11 +141,17 @@ dialog{overscroll-behavior:contain}
 body:has(dialog:modal){overflow:hidden}
 .qt,.vi2,.exp,.opt span,.mq .en,.mq .vi,.ma{overflow-wrap:anywhere}
 footer.band{padding-bottom:calc(clamp(20px,3vw,40px) + env(safe-area-inset-bottom,0px))}
+.xb{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
 @media (max-width:640px){
   .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .tabs::-webkit-scrollbar{display:none}
-  .tab{white-space:nowrap;padding:10px 12px;font-size:14px}
-  #q,.btn,.showb,.chip2,.mx button{min-height:44px}
+  .tab{flex:none;white-space:nowrap;padding:10px 12px;font-size:14px}
+  #q,.btn,.showb,.mx button{min-height:44px}
+  .excbar{padding:6px 0;flex-wrap:nowrap;gap:8px}
+  .xb{flex:1 1 auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .xb::-webkit-scrollbar{display:none}
+  .chip2{flex:none;font-size:13px;padding:7px 10px;min-height:36px;white-space:nowrap}
+  .score{margin-left:0;width:auto;flex:none;font-size:12px;line-height:1.4;white-space:nowrap}
   .ex{padding:14px}
   dialog{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;margin:0;border-radius:0}
   .mh{padding-top:max(14px,env(safe-area-inset-top,0px))}
@@ -177,7 +183,7 @@ footer.band{padding-bottom:calc(clamp(20px,3vw,40px) + env(safe-area-inset-botto
 </div>
 
 <div id="tabExc" role="tabpanel" hidden><section class="band" style="padding-top:0"><div class="wrap">
-<p class="lead" style="margin-top:0">134 câu của ExamCademy Practice Set 1–2, bỏ 90 câu trùng với Mock 1–5, còn lại 44 câu khác hẳn. Câu hỏi giữ nguyên văn. Bấm chọn một đáp án để chấm, hoặc bật "Hiện tất cả đáp án".</p>
+<p class="lead" style="margin-top:0">134 câu của ExamCademy Practice Set 1–2, bỏ 90 câu trùng với Mock 1–5, còn lại 44 câu khác hẳn. Câu hỏi giữ nguyên văn. Bấm chọn một đáp án để chấm, hoặc bật "Hiện đáp án".</p>
 <div class="warn"><b>Lưu ý: 2 câu trùng với Mock nhưng ExamCademy cho đáp án khác.</b>
 <span>• PDF report có 3 lỗi định dạng ảnh hưởng lẫn nhau (M1#31): Mock chọn "gửi cả 3 lỗi trong một tin nhắn"; ExamCademy chọn "sửa độ rộng cột trước, kiểm tra, rồi sửa ngày, rồi page break".</span>
 <span>• Bug production có stack trace rõ (M1#36): Mock chọn "direct execution"; ExamCademy chọn "plan mode phân tích lỗi trong bối cảnh thiết kế module".</span>
@@ -850,7 +856,7 @@ const L='ABCD';
 const e3=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function quiz(root,items,label){
-  root.innerHTML=`<div class="excbar"><button class="chip2" data-a="shuf" aria-pressed="false">Xáo câu hỏi & đáp án</button><button class="chip2" data-a="all" aria-pressed="false">Hiện tất cả đáp án</button><button class="chip2" data-a="reset">Làm lại</button><span class="score"></span></div><div class="ql"></div>`;
+  root.innerHTML=`<div class="excbar"><div class="xb"><button class="chip2" data-a="shuf" aria-pressed="false">Xáo câu hỏi</button><button class="chip2" data-a="all" aria-pressed="false">Hiện đáp án</button><button class="chip2" data-a="reset">Làm lại</button></div><span class="score"></span></div><div class="ql"></div>`;
   const ql=root.querySelector('.ql'),sc=root.querySelector('.score'),bS=root.querySelector('[data-a=shuf]'),bA=root.querySelector('[data-a=all]');
   let order=items.map((_,i)=>i),optOrd=items.map(x=>x.opts.map((_,k)=>k)),ans={},shown={},isShuf=false,all=false;
   const draw=()=>{
@@ -860,7 +866,7 @@ function quiz(root,items,label){
       `<button class="showb" data-s="${i}" aria-pressed="${done}">${done?'Ẩn đáp án':'Show answer'}</button>`+
       (done?`<div class="exp"><b>Đáp án ${L[optOrd[i].indexOf(x.c)]}.</b> ${e3(x.opts[x.c])}${x.exp?'<br>'+e3(x.exp):''}</div>`:'')+'</article>'}).join('');
     const n=Object.keys(ans).length,c=Object.entries(ans).filter(([i,k])=>items[i].c===k).length;
-    sc.textContent=n?`Đúng ${c}/${n} câu đã làm · còn ${items.length-n} câu`:`${items.length} câu chưa làm`;
+    sc.textContent=n?`Đúng ${c}/${n} · còn ${items.length-n} câu`:`${items.length} câu chưa làm`;
   };
   const keep=f=>{const y=window.scrollY;f();draw();window.scrollTo(0,y)};
   ql.addEventListener('click',e=>{
@@ -868,8 +874,8 @@ function quiz(root,items,label){
     const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.i;if(ans[i]!==undefined||all||shown[i])return;keep(()=>{ans[i]=+b.dataset.k});
   });
   bA.addEventListener('click',()=>{all=!all;bA.setAttribute('aria-pressed',all);keep(()=>{})});
-  bS.addEventListener('click',()=>{isShuf=!isShuf;bS.setAttribute('aria-pressed',isShuf);bS.textContent=isShuf?'Xáo lại':'Xáo câu hỏi & đáp án';if(!isShuf){isShuf=true;bS.setAttribute('aria-pressed',true);bS.textContent='Xáo lại'}order=shuf(items.map((_,i)=>i));optOrd=items.map(x=>shuf(x.opts.map((_,k)=>k)));ans={};shown={};draw();root.scrollIntoView({block:'start'})});
-  root.querySelector('[data-a=reset]').addEventListener('click',()=>{order=items.map((_,i)=>i);optOrd=items.map(x=>x.opts.map((_,k)=>k));ans={};shown={};all=false;isShuf=false;bA.setAttribute('aria-pressed',false);bS.setAttribute('aria-pressed',false);bS.textContent='Xáo câu hỏi & đáp án';draw()});
+  bS.addEventListener('click',()=>{isShuf=!isShuf;bS.setAttribute('aria-pressed',isShuf);bS.textContent=isShuf?'Xáo lại':'Xáo câu hỏi';if(!isShuf){isShuf=true;bS.setAttribute('aria-pressed',true);bS.textContent='Xáo lại'}order=shuf(items.map((_,i)=>i));optOrd=items.map(x=>shuf(x.opts.map((_,k)=>k)));ans={};shown={};draw();root.scrollIntoView({block:'start'})});
+  root.querySelector('[data-a=reset]').addEventListener('click',()=>{order=items.map((_,i)=>i);optOrd=items.map(x=>x.opts.map((_,k)=>k));ans={};shown={};all=false;isShuf=false;bA.setAttribute('aria-pressed',false);bS.setAttribute('aria-pressed',false);bS.textContent='Xáo câu hỏi';draw()});
   draw();
 }
 const mainItems=FULL.map((f,i)=>{const o=MO[i][1].slice();o.splice(MO[i][0],0,f[1]);return {ref:'Mock '+QG[i][0].replace(/M(\d)#/g,'M$1·').replace(/,/g,', '),q:f[0],vi:QG[i][1],opts:o,c:MO[i][0]}});
